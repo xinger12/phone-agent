@@ -95,8 +95,12 @@ class H(BaseHTTPRequestHandler):
                 rc, _, err = su("monkey -p %s -c android.intent.category.LAUNCHER 1" % pkg)
             elif self.path == "/text":
                 text = str(b["text"])
-                r = subprocess.run(["termux-clipboard-set", text], capture_output=True, timeout=10)
-                if r.returncode == 0:
+                try:
+                    r = subprocess.run(["termux-clipboard-set"], input=text.encode(), capture_output=True, timeout=10)
+                    clip_ok = r.returncode == 0
+                except Exception:
+                    clip_ok = False
+                if clip_ok:
                     rc, _, err = su("input keyevent 279")
                 else:
                     safe = text.replace(" ", "%s").replace("'", "")
